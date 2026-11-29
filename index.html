@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>飞天小魔女</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧙‍♀️</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <button id="muteBtn" title="声音 (M)">🔊</button>
+  <button id="shootBtn">✨</button>
+
+  <div id="menu" class="overlay">
+    <h1>飞天小魔女</h1>
+    <p class="sub">踩着云朵，一直飞到星星上去！</p>
+    <ul class="help">
+      <li><b>← →</b> / <b>A D</b>：左右移动（可穿越屏幕两侧）</li>
+      <li><b>空格</b> / <b>↑</b>：发射魔法打蝙蝠</li>
+      <li>手机：按住屏幕左/右半边移动，点 ✨ 发射魔法</li>
+      <li>☁️ 白云：普通 &nbsp; 💗 粉云：会移动 &nbsp; 🌫️ 灰云：踩一次就散</li>
+      <li>🍄 魔法蘑菇：超级跳 &nbsp; 🧪 飞天药水：直接飞上天</li>
+      <li>⭐ 收集星星加分，🦇 从上面踩蝙蝠可以消灭它</li>
+    </ul>
+    <button class="btn" id="startBtn">开始游戏</button>
+    <p class="best">最高分：<span id="bestMenu">0</span></p>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <h2>哎呀，掉下去啦！</h2>
+    <p>高度：<span id="ovHeight">0</span> 米</p>
+    <p>星星：<span id="ovStars">0</span> 颗</p>
+    <p class="score">得分：<span id="ovScore">0</span></p>
+    <p class="best">最高分：<span id="bestOver">0</span> <span id="newBest" class="hidden">🎉 新纪录！</span></p>
+    <button class="btn" id="restartBtn">再玩一次</button>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <h2>暂停中</h2>
+    <button class="btn" id="resumeBtn">继续</button>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
