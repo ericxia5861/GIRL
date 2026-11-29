@@ -113,7 +113,7 @@ class Race {
     }
     if (this.phase === 'film') {
       this.film += dt;
-      if (this.film >= (this.m.id === 'rome' ? 4.7 : 2.7)) {
+      if (this.film >= (this.m.id === 'rome' ? 5.4 : 2.7)) {
         this.phase = 'result';
         this.outcome = 'win';
       }
@@ -187,13 +187,13 @@ class Race {
       return String(Math.max(1, Math.ceil(this.countdown)));
     if (this.phase === 'film') {
       if (this.m.id === 'rome')
-        return this.film < 1.3
-          ? '塔吊命中'
-          : this.film < 2.55
-            ? '配重截击'
+        return this.film < 1.05
+          ? '飞跃撞击塔吊'
+          : this.film < 2.28
+            ? '回转加速 · 铁块摆出'
             : this.film < 3.55
-              ? ''
-              : '雷球入河';
+              ? '铁块击中雷球'
+              : '雷球坠入台伯河';
       return this.m.id === 'ice' ? '飞越冰隙' : '第一名冲线';
     }
     if (this.hit > 0.45) return '碰撞！';

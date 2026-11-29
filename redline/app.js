@@ -1,6 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
 const renderer = new Scenery($('road'));
+let renderer3d = null;
+function ensure3D() {
+  if (renderer3d) return renderer3d.ready ? renderer3d : null;
+  if (typeof Rome3D === 'undefined') return null;
+  renderer3d = new Rome3D($('road3d'));
+  return renderer3d.ready ? renderer3d : null;
+}
 let selected = 0,
   race = null,
   paused = false,
@@ -52,6 +59,31 @@ async function saveBest(i, elapsed) {
   merge();
 }
 let muted = storage.get('muted') === true;
+let romeMode = storage.get('romeMode') === 'arcade' ? 'arcade' : 'ue5';
+function use3D() {
+  return Boolean(race && race.m.id === 'rome' && romeMode === 'ue5' && ensure3D());
+}
+function syncModeUI() {
+  const isRome = selected === 0;
+  const sw = $('modeSwitch');
+  if (sw) {
+    sw.hidden = !isRome;
+    sw.querySelectorAll('button').forEach((b) => {
+      const on = b.dataset.mode === romeMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  const active3d = use3D();
+  $('road').hidden = active3d;
+  $('road3d').hidden = !active3d;
+  $('modeToggle').hidden = !race || race.m.id !== 'rome';
+  $('modeToggle').textContent = active3d ? '切回 2.5D' : '切到 UE5 3D';
+  $('camToggle').hidden = !active3d;
+  if (active3d && renderer3d) {
+    $('camToggle').textContent = renderer3d.camMode === 'cinema' ? '视角：影院' : '视角：追尾';
+  }
+}
 let ac, engine, volume;
 function enableAudio() {
   if (muted) return;
@@ -133,6 +165,7 @@ function pick(i) {
     dot.classList.toggle('chosen', n === i);
     dot.setAttribute('aria-pressed', String(n === i));
   });
+  syncModeUI();
 }
 function updateCount() {
   $('completeCount').innerHTML =
@@ -328,7 +361,9 @@ function start(i) {
   $('garage').hidden = true;
   $('drive').hidden = false;
   $('raceName').textContent = race.m.title;
-  $('raceCode').textContent = 'MISSION ' + number(i) + ' / ' + race.m.english;
+  $('raceCode').textContent =
+    'MISSION ' + number(i) + ' / ' + race.m.english + (i === 0 && romeMode === 'ue5' ? ' · UE5 3D' : '');
+  syncModeUI();
   $('pause').focus({ preventScroll: true });
   window.scrollTo(0, 0);
   enableAudio();
@@ -387,7 +422,7 @@ async function finish() {
   );
 }
 function render() {
-  renderer.draw(race);
+  (use3D() ? renderer3d : renderer).draw(race);
   const progress = race.z / race.m.length;
   $('distance').style.width = progress * 100 + '%';
   $('speed').textContent = Math.round(race.speed * 3.6);
@@ -427,9 +462,12 @@ function tick(now) {
   if (
     race.phase === 'film' &&
     (phase === 'run' ||
-      (race.m.id === 'rome' && film < 1.94 && race.film >= 1.94))
+      (race.m.id === 'rome' &&
+        ((film < 0.85 && race.film >= 0.85) ||
+          (film < 2.28 && race.film >= 2.28) ||
+          (film < 3.55 && race.film >= 3.55))))
   )
-    tone(105, 0.3, 'triangle');
+    tone(race.film >= 3.5 ? 78 : 105, 0.32, 'triangle');
   render();
   engineSound();
   if (race.phase === 'result') {
@@ -439,6 +477,25 @@ function tick(now) {
   frame = requestAnimationFrame(tick);
 }
 $('launch').onclick = () => start(selected);
+$('modeSwitch').querySelectorAll('button').forEach((b) => {
+  b.onclick = () => {
+    romeMode = b.dataset.mode;
+    storage.set('romeMode', romeMode);
+    syncModeUI();
+  };
+});
+$('modeToggle').onclick = () => {
+  romeMode = romeMode === 'ue5' ? 'arcade' : 'ue5';
+  storage.set('romeMode', romeMode);
+  syncModeUI();
+  if (race) render();
+};
+$('camToggle').onclick = () => {
+  if (!renderer3d) return;
+  renderer3d.camMode = renderer3d.camMode === 'chase' ? 'cinema' : 'chase';
+  syncModeUI();
+  if (race) render();
+};
 $('pause').onclick = pauseMenu;
 $('help').onclick = guide;
 $('recordsTab').onclick = records;
@@ -474,6 +531,12 @@ window.addEventListener('keydown', (e) => {
     if (!e.repeat) pauseMenu();
     return;
   }
+  if (e.code === 'KeyC' && use3D() && !e.repeat) {
+    e.preventDefault();
+    renderer3d.camMode = renderer3d.camMode === 'chase' ? 'cinema' : 'chase';
+    syncModeUI();
+    return;
+  }
   if (bindings[e.code]) {
     e.preventDefault();
     held.set(e.code, bindings[e.code]);
@@ -506,6 +569,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseAway();
 });
 window.addEventListener('resize', () => {
-  if (race && paused) renderer.draw(race);
+  if (race && paused) (use3D() ? renderer3d : renderer).draw(race);
 });
 menu();

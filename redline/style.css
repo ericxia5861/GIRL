@@ -1008,3 +1008,52 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mode-switch {
+  display: inline-flex;
+  background: rgba(18, 20, 18, 0.88);
+  border: 1px solid #484c44;
+  border-radius: 3px;
+  padding: 3px;
+  gap: 3px;
+}
+.mode-switch button {
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 2px;
+}
+.mode-switch button.active {
+  background: var(--acid);
+  color: #161a07;
+}
+.race-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.race-controls .neutral {
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .mode-switch button {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .race-controls {
+    gap: 5px;
+  }
+  .race-controls .neutral {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}

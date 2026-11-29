@@ -27,19 +27,19 @@
 <section id="hero" aria-labelledby="heroTitle"><img id="heroArt" src="assets/rome.webp" alt="" fetchpriority="high"><div class="shade"></div>
 <div class="hero-copy"><div class="eyebrow"><span class="live-mark"></span>电影特技驾驶 <b>/</b> STUNT ARCADE</div>
 <h1 id="heroTitle">罗马截击</h1><div class="eng" id="heroEn">ROME INTERCEPT</div>
-<p id="brief"></p><button class="primary" id="launch"><svg><use href="#i-play"/></svg>开始行动</button></div>
+<p id="brief"></p><div class="hero-actions"><button class="primary" id="launch"><svg><use href="#i-play"/></svg>开始行动</button><div class="mode-switch" id="modeSwitch" role="group" aria-label="罗马画面模式"><button type="button" data-mode="ue5" class="active">UE5 3D</button><button type="button" data-mode="arcade">经典 2.5D</button></div></div></div>
 <div class="locator"><svg><use href="#i-pin"/></svg><span id="location"></span></div><div id="slides" aria-label="场景快捷选择"></div></section>
 <section class="selection" aria-labelledby="pickTitle"><div class="section-line"><div class="titles"><span class="accent-bar"></span><h2 id="pickTitle">场景选择</h2><span class="micro">MISSION SELECT</span></div><span id="completeCount" class="completed"></span></div><div id="missions"></div></section>
 <div class="control-strip"><span><svg><use href="#i-keys"/></svg>驾驶操作</span><div><kbd>A</kbd><kbd>D</kbd> 转向</div><div><kbd>W</kbd> 加速</div><div><kbd>S</kbd> 刹车</div><div><kbd>SPACE</kbd> 氮气</div><div><kbd>ESC</kbd> 暂停</div></div>
 </main>
 <main class="wrap" id="drive" hidden>
-<div class="race-heading"><div><span class="micro" id="raceCode"></span><h2 id="raceName"></h2></div><button class="neutral" id="pause"><svg><use href="#i-pause"/></svg>暂停</button></div>
-<section class="stage" aria-label="驾驶赛道"><canvas id="road" width="1280" height="680" aria-label="街机驾驶画面"></canvas>
+<div class="race-heading"><div><span class="micro" id="raceCode"></span><h2 id="raceName"></h2></div><div class="race-controls"><button class="neutral" id="camToggle" hidden>视角：追尾</button><button class="neutral" id="modeToggle" hidden>UE5 3D</button><button class="neutral" id="pause"><svg><use href="#i-pause"/></svg>暂停</button></div></div>
+<section class="stage" aria-label="驾驶赛道"><canvas id="road" width="1280" height="680" aria-label="街机驾驶画面"></canvas><canvas id="road3d" width="1280" height="680" hidden aria-label="罗马 UE5 3D 驾驶画面"></canvas>
 <div class="hud-top"><strong id="goal"></strong><span id="timer"></span></div><div class="distance"><i id="distance"></i></div>
 <div class="signal" id="signal" aria-live="polite"></div><div class="hud-bottom"><div><span id="speed">0</span> <small>KM/H</small></div><div class="meter"><span>氮气 <b id="nitroPct"></b></span><div><i id="nitro"></i></div></div><div class="integrity">车况 <b id="health"></b></div></div></section>
 <div class="touch"><button data-key="left" aria-label="向左">◀</button><button data-key="right" aria-label="向右">▶</button><button data-key="brake">刹车</button><button data-key="gas">加速</button><button data-key="boost">氮气</button></div>
 <p class="race-keys">A / D 或 ← / → 转向　·　W 加速　·　S 刹车　·　空格 氮气　·　Esc 暂停</p>
 </main>
 <dialog id="panel"><div class="dialog-inner"><button class="icon close" id="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button><div class="eyebrow" id="dialogCode"></div><h2 id="dialogTitle"></h2><div id="dialogBody"></div><div id="actions"></div></div></dialog>
-<script src="race.js"></script><script src="scenery.js"></script><script src="app.js"></script>
+<script src="three.min.js"></script><script src="race.js"></script><script src="scenery.js"></script><script src="rome3d.js"></script><script src="app.js"></script>
 </body></html>
