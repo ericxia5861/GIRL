@@ -503,22 +503,24 @@ class Scenery {
       }
       if (r.m.id === 'havana') {
         const tile = q.half / 8;
+        const archH = Math.min(q.half * 0.62, this.h * 0.48 * q.p);
+        const rowH = Math.min(tile * 0.46, archH * 0.24);
         for (let i = 0; i < 16; i++)
           for (let j = 0; j < 2; j++)
             this.rect(
               (i + j) % 2 ? '#292a27' : '#ede9db',
               q.x - q.half + i * tile,
-              q.y - q.half * 0.62 + j * tile * 0.46,
+              q.y - archH + j * rowH,
               tile + 0.5,
-              tile * 0.46 + 0.5,
+              rowH + 0.5,
             );
         for (const sign of [-1, 1])
           this.rect(
             '#333932',
             q.x + sign * q.half,
-            q.y - q.half * 0.62,
+            q.y - archH,
             tile * 0.22,
-            q.half * 0.62,
+            archH,
           );
       }
     });
