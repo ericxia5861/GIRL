@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101111">
+<title>REDLINE 红线行动 · 特技驾驶</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 10c6-2 12-2 18 0M4 13c4 0 6 3 6 7m10-7c-4 0-6 3-6 7"/><circle cx="12" cy="12" r="1.4"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5c0 5-2 7-5 7s-5-2-5-7zM7 5H3v2c0 3 2 5 5 5m9-7h4v2c0 3-2 5-5 5m-4 3v5m-4 1h8"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 2v.2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1m-10 3h8"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 3 14 9-14 9Z" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
+<header><div class="bar wrap">
+<a class="brand" href="#garage" aria-label="REDLINE 红线行动 首页"><span class="logo"><i></i><i></i><i></i></span>REDLINE</a>
+<nav aria-label="主导航"><button id="homeTab" class="nav active"><svg><use href="#i-wheel"/></svg>行动中心</button><button id="recordsTab" class="nav"><svg><use href="#i-trophy"/></svg>驾驶记录</button></nav>
+<div class="tools"><button id="sound" class="icon" aria-label="关闭音效" title="关闭音效"><svg><use href="#i-sound"/></svg></button><button id="help" class="icon" aria-label="操作指南" title="操作指南"><svg><use href="#i-help"/></svg></button></div>
+</div></header>
+<main class="wrap" id="garage">
+<section id="hero" aria-labelledby="heroTitle"><img id="heroArt" src="assets/rome.webp" alt="" fetchpriority="high"><div class="shade"></div>
+<div class="hero-copy"><div class="eyebrow"><span class="live-mark"></span>电影特技驾驶 <b>/</b> STUNT ARCADE</div>
+<h1 id="heroTitle">罗马截击</h1><div class="eng" id="heroEn">ROME INTERCEPT</div>
+<p id="brief"></p><button class="primary" id="launch"><svg><use href="#i-play"/></svg>开始行动</button></div>
+<div class="locator"><svg><use href="#i-pin"/></svg><span id="location"></span></div><div id="slides" aria-label="场景快捷选择"></div></section>
+<section class="selection" aria-labelledby="pickTitle"><div class="section-line"><div class="titles"><span class="accent-bar"></span><h2 id="pickTitle">场景选择</h2><span class="micro">MISSION SELECT</span></div><span id="completeCount" class="completed"></span></div><div id="missions"></div></section>
+<div class="control-strip"><span><svg><use href="#i-keys"/></svg>驾驶操作</span><div><kbd>A</kbd><kbd>D</kbd> 转向</div><div><kbd>W</kbd> 加速</div><div><kbd>S</kbd> 刹车</div><div><kbd>SPACE</kbd> 氮气</div><div><kbd>ESC</kbd> 暂停</div></div>
+</main>
+<main class="wrap" id="drive" hidden>
+<div class="race-heading"><div><span class="micro" id="raceCode"></span><h2 id="raceName"></h2></div><button class="neutral" id="pause"><svg><use href="#i-pause"/></svg>暂停</button></div>
+<section class="stage" aria-label="驾驶赛道"><canvas id="road" width="1280" height="680" aria-label="街机驾驶画面"></canvas>
+<div class="hud-top"><strong id="goal"></strong><span id="timer"></span></div><div class="distance"><i id="distance"></i></div>
+<div class="signal" id="signal" aria-live="polite"></div><div class="hud-bottom"><div><span id="speed">0</span> <small>KM/H</small></div><div class="meter"><span>氮气 <b id="nitroPct"></b></span><div><i id="nitro"></i></div></div><div class="integrity">车况 <b id="health"></b></div></div></section>
+<div class="touch"><button data-key="left" aria-label="向左">◀</button><button data-key="right" aria-label="向右">▶</button><button data-key="brake">刹车</button><button data-key="gas">加速</button><button data-key="boost">氮气</button></div>
+<p class="race-keys">A / D 或 ← / → 转向　·　W 加速　·　S 刹车　·　空格 氮气　·　Esc 暂停</p>
+</main>
+<dialog id="panel"><div class="dialog-inner"><button class="icon close" id="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button><div class="eyebrow" id="dialogCode"></div><h2 id="dialogTitle"></h2><div id="dialogBody"></div><div id="actions"></div></div></dialog>
+<script src="race.js"></script><script src="scenery.js"></script><script src="app.js"></script>
+</body></html>
