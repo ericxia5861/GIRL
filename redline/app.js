@@ -22,10 +22,35 @@ const storage = {
     } catch {}
   },
 };
-const times = missions.map((m) => {
+function readBest(m) {
   const n = storage.get(m.id);
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+const times = missions.map(readBest);
+window.addEventListener('storage', (event) => {
+  if (event.key === null || missions.some((m) => event.key === 'redline-v1-' + m.id)) {
+    missions.forEach((m, i) => { times[i] = readBest(m); });
+    updateCount();
+  }
 });
+async function saveBest(i, elapsed) {
+  const mission = missions[i];
+  const merge = () => {
+    const stored = readBest(mission);
+    const best = Math.min(stored ?? Infinity, times[i] ?? Infinity, elapsed);
+    if (stored !== best) storage.set(mission.id, best);
+    times[i] = best;
+  };
+  try {
+    if (navigator.locks) {
+      await navigator.locks.request('redline-best-' + mission.id, merge);
+      return;
+    }
+  } catch {
+    // Sandboxed previews may deny web locks as well as persistent storage.
+  }
+  merge();
+}
 let muted = storage.get('muted') === true;
 let ac, engine, volume;
 function enableAudio() {
@@ -312,18 +337,14 @@ function start(i) {
   last = 0;
   frame = requestAnimationFrame(tick);
 }
-function finish() {
+async function finish() {
   engineSound();
   clearKeys();
   const win = race.outcome === 'win',
     elapsed = race.elapsed;
   const body = node('div');
   if (win) {
-    const isBest = !times[selected] || elapsed < times[selected];
-    if (isBest) {
-      times[selected] = elapsed;
-      storage.set(race.m.id, elapsed);
-    }
+    await saveBest(selected, elapsed);
     body.append(
       node(
         'p',
