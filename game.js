@@ -62,7 +62,8 @@
   };
 
   // ---------- 输入 ----------
-  const keys = { left: false, right: false };
+  const keys = { left: false, right: false, fly: false };
+  let touchFly = false;
   const touchDir = { left: false, right: false };
   let shootQueued = false;
 
@@ -70,6 +71,7 @@
     const k = e.key;
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = true;
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = true;
+    else if (k === 'f' || k === 'F' || k === 'Shift') keys.fly = true;
     else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') {
       if (state === 'playing') shootQueued = true;
       e.preventDefault();
@@ -84,12 +86,15 @@
     const k = e.key;
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') keys.left = false;
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
+    else if (k === 'f' || k === 'F' || k === 'Shift') keys.fly = false;
   });
+  window.addEventListener('blur', () => { keys.left = keys.right = keys.fly = false; });
 
   function updateTouches(e) {
     const rect = canvas.getBoundingClientRect();
     touchDir.left = touchDir.right = false;
     for (const t of e.touches) {
+      if (t.target !== canvas) continue;
       if (t.clientX - rect.left < rect.width / 2) touchDir.left = true;
       else touchDir.right = true;
     }
@@ -101,6 +106,16 @@
     e.preventDefault();
     if (state === 'playing') shootQueued = true;
   }, { passive: false });
+  const flyBtn = $('flyBtn');
+  flyBtn.addEventListener('touchstart', (e) => { e.preventDefault(); touchFly = true; }, { passive: false });
+  for (const ev of ['touchend', 'touchcancel']) {
+    flyBtn.addEventListener(ev, (e) => { e.preventDefault(); touchFly = false; }, { passive: false });
+  }
+  flyBtn.addEventListener('mousedown', () => { touchFly = true; });
+  window.addEventListener('mouseup', () => { touchFly = false; });
+
+  const holdingFly = () => state === 'playing' && (keys.fly || touchFly);
+  const isFlying = () => !player.dead && (player.fly > 0 || player.holdFly);
 
   // ---------- 游戏状态 ----------
   let state = 'menu';
@@ -233,8 +248,10 @@
     else if (cx > W) player.x -= W;
 
     const prevBottom = player.y + player.h;
-    if (player.fly > 0) {
-      player.fly -= f;
+    const wasHolding = player.holdFly;
+    player.holdFly = !player.dead && holdingFly();
+    if (player.fly > 0 || player.holdFly) {
+      if (player.fly > 0) player.fly -= f;
       player.vy = FLY_SPEED;
       if (Math.random() < 0.8) {
         particles.push({
@@ -242,7 +259,9 @@
           life: 35, max: 35, color: ['#ffe36e', '#ff8ad8', '#9be7ff'][Math.floor(rand(0, 3))], size: rand(2, 4),
         });
       }
-      if (player.fly <= 0) player.vy = -6;
+      if (player.fly <= 0 && !player.holdFly) player.vy = -6;
+    } else if (wasHolding) {
+      player.vy = -6;
     } else {
       player.vy += GRAVITY * f;
     }
@@ -269,7 +288,7 @@
       }
     }
 
-    if (!player.dead && player.fly <= 0 && player.vy > 0) {
+    if (!isFlying() && player.vy > 0) {
       const bottom = player.y + player.h;
       let landed = false;
       for (const it of items) {
@@ -334,7 +353,7 @@
       if (player.dead) continue;
       const hit = { x: e.x + 4, y: e.y + 4, w: e.w - 8, h: e.h - 8 };
       if (overlap(player, hit)) {
-        if (player.fly > 0) {
+        if (isFlying()) {
           killBat(e);
         } else if (player.vy > 0 && prevBottom <= e.y + 14) {
           killBat(e);
@@ -644,7 +663,7 @@
   function drawWitchAt(x, y) {
     const p = player;
     const sq = p.squash;
-    const flying = p.fly > 0;
+    const flying = isFlying();
     const capeFlap = Math.sin(time * 0.3) * 3 + clamp(p.vy, -12, 12) * 0.6;
     ctx.save();
     ctx.translate(x, y);

@@ -48,4 +48,10 @@ body { display: flex; align-items: center; justify-content: center; }
   width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
   background: rgba(155, 77, 255, .45); font-size: 28px; display: none;
 }
-@media (pointer: coarse) { #shootBtn { display: block; } }
+#flyBtn {
+  position: absolute; bottom: 18px; right: 18px; z-index: 5;
+  width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
+  background: rgba(255, 138, 216, .45); color: #fff; font-size: 22px; font-weight: bold;
+  font-family: inherit; display: none;
+}
+@media (pointer: coarse) { #shootBtn, #flyBtn { display: block; } }
